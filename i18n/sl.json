@@ -6,6 +6,7 @@
 	},
 	"sanctions": "Vse sankcije",
 	"sanctions-sactions-form-header": "Ustvari novo sankcijo",
+	"sanctions-form-target": "Cilj:",
 	"sanctions-content-placeholder": "Vnesite vsebino sankcije.",
 	"sanctions-topic-no-description": "Naveden ni noben opis.",
 	"sanctions-submit-error-invalid-token": "Neveljaven žeton.",
