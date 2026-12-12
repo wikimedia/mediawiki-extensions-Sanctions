@@ -4,6 +4,7 @@ namespace MediaWiki\Extension\Sanctions\Hooks;
 
 use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\Sanctions\DiscussionToolsUtil;
+use MediaWiki\Extension\Sanctions\SanctionManager;
 use MediaWiki\Extension\Sanctions\SanctionStore;
 use MediaWiki\Extension\Sanctions\VoteHandler;
 use MediaWiki\Extension\Sanctions\VoteStore;
@@ -25,6 +26,7 @@ class DiscussionTools implements
 		private readonly SanctionStore $sanctionStore,
 		private readonly VoteStore $voteStore,
 		private readonly UserFactory $userFactory,
+		private readonly SanctionManager $sanctionManager,
 	) {
 	}
 
@@ -81,7 +83,7 @@ class DiscussionTools implements
 		}
 
 		$title = Title::newFromPageIdentity( $revision->getPage() );
-		( new VoteHandler( $this->voteStore ) )->handle(
+		( new VoteHandler( $this->voteStore, $this->sanctionManager ) )->handle(
 			$sanction,
 			$editor,
 			$period,

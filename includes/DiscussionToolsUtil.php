@@ -74,7 +74,7 @@ class DiscussionToolsUtil {
 			return false;
 		}
 
-		$updater = $page->newPageUpdater( Utils::getBot() )
+		$updater = $page->newPageUpdater( MediaWikiServices::getInstance()->getService( 'SanctionManager' )->getBot() )
 			->setContent(
 				SlotRecord::MAIN,
 				new WikitextContent( rtrim( $content->getText() ) . "\n\n" . $wikitext . "\n" )
@@ -186,7 +186,7 @@ class DiscussionToolsUtil {
 	 * @return bool
 	 */
 	public static function replyAsBot( Title $title, ContentCommentItem $comment, string $wikitext ) {
-		$bot = Utils::getBot();
+		$bot = MediaWikiServices::getInstance()->getService( 'SanctionManager' )->getBot();
 		$context = new DerivativeContext( RequestContext::getMain() );
 		$context->setUser( $bot );
 		$session = $context->getRequest()->getSession();

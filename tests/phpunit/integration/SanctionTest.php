@@ -40,7 +40,7 @@ class SanctionTest extends MediaWikiIntegrationTestCase {
 
 	/**
 	 * @covers \MediaWiki\Extension\Sanctions\Sanction::toggleEmergency
-	 * @covers \MediaWiki\Extension\Sanctions\Utils::unblock
+	 * @covers \MediaWiki\Extension\Sanctions\SanctionManager::unblock
 	 */
 	public function testToggleEmergencyBackRemovesTheBlock() {
 		$target = $this->getMutableTestUser()->getUser();

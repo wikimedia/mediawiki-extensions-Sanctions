@@ -1,6 +1,5 @@
 <?php
 
-use MediaWiki\Extension\Sanctions\Utils;
 use MediaWiki\Title\Title;
 
 require_once getenv( 'MW_INSTALL_PATH' ) !== false
@@ -99,7 +98,7 @@ class SanctionsCreateTemplates extends LoggedUpdateMaintenance {
 
 		return $page->doUserEditContent(
 			$content,
-			Utils::getBot(),
+			$this->getServiceContainer()->getService( 'SanctionManager' )->getBot(),
 			'/* Automatically created by Sanctions */',
 			EDIT_FORCE_BOT | EDIT_SUPPRESS_RC
 		);

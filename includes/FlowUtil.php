@@ -102,7 +102,7 @@ class FlowUtil {
 	 */
 	public static function convertToFlow( Title $title ): bool {
 		$logger = new NullLogger;
-		$user = Utils::getBot();
+		$user = MediaWikiServices::getInstance()->getService( 'SanctionManager' )->getBot();
 		if ( $title->exists( IDBAccessObject::READ_LATEST ) ) {
 			$converter = new Converter(
 				MediaWikiServices::getInstance()

@@ -22,7 +22,8 @@ class MainTest extends MediaWikiIntegrationTestCase {
 		$actual = new Main(
 			$sanctionStore,
 			$voteStore,
-			$services->getUserFactory()
+			$services->getUserFactory(),
+			$services->getService( 'SanctionManager' )
 		);
 		$this->assertInstanceOf( Main::class, $actual );
 	}

@@ -23,6 +23,7 @@ class SpecialSanctions extends SpecialPage {
 		private readonly UserFactory $userFactory,
 		private readonly RevisionLookup $revisionLookup,
 		private readonly LinkRenderer $linkRenderer,
+		private readonly SanctionManager $sanctionManager,
 	) {
 		parent::__construct( 'Sanctions' );
 
@@ -73,13 +74,14 @@ class SpecialSanctions extends SpecialPage {
 			$this->sanctionStore,
 			$this->userFactory,
 			$this->linkRenderer,
+			$this->sanctionManager,
 			$this->targetName
 		);
 		$pager->doQuery();
 		$data['html-body'] = $pager->getBody();
 
 		$reason = [];
-		if ( Utils::hasVoteRight( $this->getUser(), $reason ) ) {
+		if ( $this->sanctionManager->hasVoteRight( $this->getUser(), $reason ) ) {
 			$data['data-form'] = [
 				'content' => $this->makeDiffLink(),
 				'header' => $this->msg( 'sanctions-sactions-form-header' )->text(),

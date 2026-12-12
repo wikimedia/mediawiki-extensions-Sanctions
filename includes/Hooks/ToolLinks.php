@@ -3,7 +3,7 @@
 namespace MediaWiki\Extension\Sanctions\Hooks;
 
 use MediaWiki\Context\RequestContext;
-use MediaWiki\Extension\Sanctions\Utils;
+use MediaWiki\Extension\Sanctions\SanctionManager;
 use MediaWiki\Linker\LinkRenderer;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Skin\SkinComponentUtils;
@@ -26,6 +26,7 @@ class ToolLinks implements
 	public function __construct(
 		private readonly UserFactory $userFactory,
 		private readonly LinkRenderer $linkRenderer,
+		private readonly SanctionManager $sanctionManager,
 	) {
 	}
 
@@ -35,7 +36,7 @@ class ToolLinks implements
 	 */
 	private function hasVoteRight( UserIdentity $user ): bool {
 		$name = $user->getName();
-		$this->voteRights[$name] ??= Utils::hasVoteRight( $user );
+		$this->voteRights[$name] ??= $this->sanctionManager->hasVoteRight( $user );
 		return $this->voteRights[$name];
 	}
 

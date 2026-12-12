@@ -23,6 +23,7 @@ class SanctionsPager extends IndexPager {
 		private readonly SanctionStore $sanctionStore,
 		private readonly UserFactory $userFactory,
 		private readonly LinkRenderer $linkRenderer,
+		private readonly SanctionManager $sanctionManager,
 		private readonly ?string $targetName = null,
 	) {
 		parent::__construct( $context );
@@ -213,12 +214,12 @@ class SanctionsPager extends IndexPager {
 	 * @param User $visitor
 	 * @return array
 	 */
-	public static function getClasses( $row, User $visitor ) {
+	public function getClasses( $row, User $visitor ) {
 		$sanction = Sanction::newFromRow( $row );
 		$class = [ 'sanction' ];
 		if ( $sanction->getAuthor()->equals( $visitor ) ) {
 			$class[] = 'my-sanction';
-		} elseif ( Utils::hasVoteRight( $visitor ) ) {
+		} elseif ( $this->sanctionManager->hasVoteRight( $visitor ) ) {
 			$class[] = isset( $row->voted_from ) ? 'voted' : 'not-voted';
 		}
 
@@ -275,7 +276,7 @@ class SanctionsPager extends IndexPager {
 	 */
 	protected function getUserHasVoteRight(): bool {
 		if ( $this->userHasVoteRight === null ) {
-			$this->userHasVoteRight = Utils::hasVoteRight( $this->getUser() );
+			$this->userHasVoteRight = $this->sanctionManager->hasVoteRight( $this->getUser() );
 		}
 		return $this->userHasVoteRight;
 	}

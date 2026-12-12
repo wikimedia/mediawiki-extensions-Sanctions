@@ -11,6 +11,7 @@ class VoteHandler {
 
 	public function __construct(
 		private readonly VoteStore $voteStore,
+		private readonly SanctionManager $sanctionManager,
 	) {
 	}
 
@@ -30,7 +31,7 @@ class VoteHandler {
 			);
 			return;
 		}
-		if ( !Utils::hasVoteRight( $user, $reasons, true ) ) {
+		if ( !$this->sanctionManager->hasVoteRight( $user, $reasons, true ) ) {
 			$replyAsBot(
 				wfMessage( 'sanctions-topic-auto-reply-no-count' )->inContentLanguage()->text() .
 				PHP_EOL . '* ' . implode( PHP_EOL . '* ', $reasons ?? [] )

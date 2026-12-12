@@ -5,8 +5,8 @@ namespace MediaWiki\Extension\Sanctions\Api;
 use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiMain;
 use MediaWiki\Extension\Sanctions\Sanction;
+use MediaWiki\Extension\Sanctions\SanctionManager;
 use MediaWiki\Extension\Sanctions\SanctionStore;
-use MediaWiki\Extension\Sanctions\Utils;
 use MediaWiki\ParamValidator\TypeDef\UserDef;
 use MediaWiki\User\UserFactory;
 use MediaWiki\User\UserIdentity;
@@ -22,6 +22,7 @@ class ApiSanctionsPropose extends ApiBase {
 		string $moduleName,
 		private readonly SanctionStore $sanctionStore,
 		private readonly UserFactory $userFactory,
+		private readonly SanctionManager $sanctionManager,
 	) {
 		parent::__construct( $main, $moduleName );
 	}
@@ -32,7 +33,7 @@ class ApiSanctionsPropose extends ApiBase {
 		$user = $this->getUser();
 
 		$reasons = [];
-		if ( !Utils::hasVoteRight( $user, $reasons ) ) {
+		if ( !$this->sanctionManager->hasVoteRight( $user, $reasons ) ) {
 			$this->dieWithError( [ 'apierror-sanctions-cannot-propose', implode( ' ', $reasons ) ] );
 		}
 

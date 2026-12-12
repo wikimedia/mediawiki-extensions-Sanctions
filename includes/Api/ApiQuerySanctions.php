@@ -7,8 +7,8 @@ use MediaWiki\Api\ApiQuery;
 use MediaWiki\Api\ApiQueryBase;
 use MediaWiki\Api\ApiResult;
 use MediaWiki\Extension\Sanctions\Sanction;
+use MediaWiki\Extension\Sanctions\SanctionManager;
 use MediaWiki\Extension\Sanctions\SanctionStore;
-use MediaWiki\Extension\Sanctions\Utils;
 use MediaWiki\ParamValidator\TypeDef\UserDef;
 use MediaWiki\User\UserIdentity;
 use Wikimedia\ParamValidator\ParamValidator;
@@ -24,6 +24,7 @@ class ApiQuerySanctions extends ApiQueryBase {
 		ApiQuery $query,
 		string $moduleName,
 		private readonly SanctionStore $sanctionStore,
+		private readonly SanctionManager $sanctionManager,
 	) {
 		parent::__construct( $query, $moduleName, 'sa' );
 	}
@@ -75,7 +76,7 @@ class ApiQuerySanctions extends ApiQueryBase {
 		// Like Special:Sanctions, hide expired sanctions from users who cannot vote. The reason
 		// for the rule is not written down. Probably the list is meant as the to-do list of the
 		// voters, and as the voting on an expired sanction is over, it is of no use to the others.
-		if ( !Utils::hasVoteRight( $this->getUser() ) ) {
+		if ( !$this->sanctionManager->hasVoteRight( $this->getUser() ) ) {
 			$queryBuilder->andWhere( $db->expr( 'st_expiry', '>', $now ) );
 		}
 

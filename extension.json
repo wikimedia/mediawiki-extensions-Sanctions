@@ -94,7 +94,7 @@
 	"APIModules": {
 		"sanctionspropose": {
 			"class": "MediaWiki\\Extension\\Sanctions\\Api\\ApiSanctionsPropose",
-			"services": [ "SanctionStore", "UserFactory" ]
+			"services": [ "SanctionStore", "UserFactory", "SanctionManager" ]
 		},
 		"sanctionsprocedure": {
 			"class": "MediaWiki\\Extension\\Sanctions\\Api\\ApiSanctionsProcedure",
@@ -104,7 +104,7 @@
 	"APIListModules": {
 		"sanctions": {
 			"class": "MediaWiki\\Extension\\Sanctions\\Api\\ApiQuerySanctions",
-			"services": [ "SanctionStore" ]
+			"services": [ "SanctionStore", "SanctionManager" ]
 		}
 	},
 	"JobClasses": {
@@ -129,11 +129,11 @@
 	"HookHandlers": {
 		"main": {
 			"class": "MediaWiki\\Extension\\Sanctions\\Hooks\\Main",
-			"services": [ "SanctionStore", "VoteStore", "UserFactory" ]
+			"services": [ "SanctionStore", "VoteStore", "UserFactory", "SanctionManager" ]
 		},
 		"DiscussionTools": {
 			"class": "MediaWiki\\Extension\\Sanctions\\Hooks\\DiscussionTools",
-			"services": [ "SanctionStore", "VoteStore", "UserFactory" ]
+			"services": [ "SanctionStore", "VoteStore", "UserFactory", "SanctionManager" ]
 		},
 		"SchemaChanges": {
 			"class": "MediaWiki\\Extension\\Sanctions\\Hooks\\SchemaChanges"
@@ -147,7 +147,7 @@
 		},
 		"ToolLinks": {
 			"class": "MediaWiki\\Extension\\Sanctions\\Hooks\\ToolLinks",
-			"services": [ "UserFactory", "LinkRenderer" ]
+			"services": [ "UserFactory", "LinkRenderer", "SanctionManager" ]
 		}
 	},
 	"SpecialPages": {
@@ -157,7 +157,8 @@
 				"SanctionStore",
 				"UserFactory",
 				"RevisionLookup",
-				"LinkRenderer"
+				"LinkRenderer",
+				"SanctionManager"
 			]
 		}
 	},

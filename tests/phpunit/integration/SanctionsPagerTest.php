@@ -26,7 +26,14 @@ class SanctionsPagerTest extends MediaWikiIntegrationTestCase {
 		$sanctionStore = new SanctionStore( $services->getConnectionProvider() );
 		$userFactory = $services->getUserFactory();
 		$linkRenderer = $services->getLinkRenderer();
-		return new SanctionsPager( $request, $sanctionStore, $userFactory, $linkRenderer, $targetName );
+		return new SanctionsPager(
+			$request,
+			$sanctionStore,
+			$userFactory,
+			$linkRenderer,
+			$services->getService( 'SanctionManager' ),
+			$targetName
+		);
 	}
 
 	/**
@@ -102,7 +109,7 @@ class SanctionsPagerTest extends MediaWikiIntegrationTestCase {
 			'st_handled' => false,
 			'st_emergency' => false,
 		];
-		$actual = SanctionsPager::GetClasses( (object)$row, $you );
+		$actual = $this->getSanctionsPager()->getClasses( (object)$row, $you );
 
 		sort( $expected );
 		sort( $actual );

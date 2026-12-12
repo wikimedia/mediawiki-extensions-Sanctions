@@ -7,6 +7,7 @@ use Flow\Exception\InvalidInputException;
 use Flow\Model\UUID;
 use MediaWiki\Config\Config;
 use MediaWiki\Extension\Sanctions\FlowUtil;
+use MediaWiki\Extension\Sanctions\SanctionManager;
 use MediaWiki\Extension\Sanctions\SanctionStore;
 use MediaWiki\Extension\Sanctions\Utils;
 use MediaWiki\Extension\Sanctions\Vote;
@@ -30,6 +31,7 @@ class Main implements
 		private readonly SanctionStore $sanctionStore,
 		private readonly VoteStore $voteStore,
 		private readonly UserFactory $userFactory,
+		private readonly SanctionManager $sanctionManager,
 	) {
 	}
 
@@ -147,14 +149,14 @@ class Main implements
 			return;
 		}
 
-		( new VoteHandler( $this->voteStore ) )->handle(
+		( new VoteHandler( $this->voteStore, $this->sanctionManager ) )->handle(
 			$sanction,
 			$user,
 			$period,
 			$post->getPostId()->getTimestamp(),
-			static function ( string $content ) use ( $post ) {
+			function ( string $content ) use ( $post ) {
 				// Reply as the bot.
-				FlowUtil::replyTo( $post, Utils::getBot(), $content );
+				FlowUtil::replyTo( $post, $this->sanctionManager->getBot(), $content );
 			}
 		);
 	}

@@ -232,12 +232,12 @@ class Sanction {
 				return true;
 			}
 
-			$renameIsDone = Utils::doRename(
+			$renameIsDone = self::getSanctionManager()->doRename(
 				$targetName,
 				wfMessage( 'sanctions-temporary-username', wfTimestamp( TS_MW ) )
 					->inContentLanguage()->text(),
 				$target,
-				Utils::getBot(),
+				self::getSanctionManager()->getBot(),
 				$reason
 			);
 			if ( !$renameIsDone ) {
@@ -252,13 +252,13 @@ class Sanction {
 			// remove it.
 			if ( $oldBlock ) {
 				if ( $oldBlock->getExpiry() < $blockExpiry ) {
-					Utils::unblock( $target, false, null, null, $oldBlock );
+					self::getSanctionManager()->unblock( $target, false, null, null, $oldBlock );
 				} else {
 					return true;
 				}
 			}
 
-			Utils::doBlock( $target, $blockExpiry, $reason, true );
+			self::getSanctionManager()->doBlock( $target, $blockExpiry, $reason, true );
 			return true;
 		}
 	}
@@ -283,13 +283,13 @@ class Sanction {
 				// If the expiry of the block determined by this sanction is later than the existing expiry,
 				// remove it.
 				if ( $oldBlock->getExpiry() < $blockExpiry ) {
-					Utils::unblock( $target, false );
+					self::getSanctionManager()->unblock( $target, false );
 				} else {
 					return true;
 				}
 			}
 
-			Utils::doBlock( $target, $blockExpiry, $reason, true );
+			self::getSanctionManager()->doBlock( $target, $blockExpiry, $reason, true );
 			return true;
 		}
 	}
@@ -310,7 +310,7 @@ class Sanction {
 			$originalName = $this->mTargetOriginalName;
 
 			if ( $target->getName() === $originalName ) {
-				Utils::doRename(
+				self::getSanctionManager()->doRename(
 					$target->getName(),
 					wfMessage( 'sanctions-temporary-username', wfTimestamp( TS_MW ) )
 						->inContentLanguage()->text(),
@@ -325,11 +325,11 @@ class Sanction {
 			// If already blocked, compare the ranges and extend it if the expiry for this sanction is
 			// after the unblock time.
 			if ( $target->getBlock() !== null && $target->getBlock()->getExpiry() < $expiry ) {
-				Utils::unblock( $target, false );
+				self::getSanctionManager()->unblock( $target, false );
 			}
 
 			$blockExpiry = $expiry;
-			Utils::doBlock( $target, $blockExpiry, $reason, false, $user );
+			self::getSanctionManager()->doBlock( $target, $blockExpiry, $reason, false, $user );
 		}
 		return true;
 	}
@@ -352,7 +352,10 @@ class Sanction {
 			if ( $targetName === $originalName ) {
 				return true;
 			} else {
-				if ( !Utils::doRename( $targetName, $originalName, $target, $user, $reason ) ) {
+				$renamed = self::getSanctionManager()->doRename(
+					$targetName, $originalName, $target, $user, $reason
+				);
+				if ( !$renamed ) {
 					return false;
 				}
 				return true;
@@ -364,7 +367,8 @@ class Sanction {
 			// this sanction, compare the time periods and reduce the block period if the expiry
 			// of this sanction is later than the unblock time.
 			if ( $block && $block->getExpiry() === $this->mExpiry ) {
-				Utils::unblock( $target, true, $reason, $user ?? Utils::getBot(), $block );
+				$sanctionManager = self::getSanctionManager();
+				$sanctionManager->unblock( $target, true, $reason, $user ?? $sanctionManager->getBot(), $block );
 			}
 			return true;
 		}
@@ -452,7 +456,7 @@ class Sanction {
 					'sanctions-log-immediate-rejection-page',
 					$this->getDiscussionPage()->getPrefixedText()
 				)->inContentLanguage()->text();
-			$this->removeTemporaryMeasure( $reason, Utils::getBot(), $oldBlock );
+			$this->removeTemporaryMeasure( $reason, self::getSanctionManager()->getBot(), $oldBlock );
 		} elseif ( $passed && $emergency ) {
 			$this->replaceTemporaryMeasure( $oldBlock );
 		}
@@ -499,7 +503,7 @@ class Sanction {
 		return FlowUtil::updateSummary(
 			$this->getDiscussionPage(),
 			$workflowId,
-			Utils::getBot(),
+			self::getSanctionManager()->getBot(),
 			$this->getStatusWikitext( $done )
 		);
 	}
@@ -914,5 +918,9 @@ class Sanction {
 	/** @return string|null The binary UUID of the Flow topic */
 	public function getTopic(): ?string {
 		return $this->mTopic;
+	}
+
+	private static function getSanctionManager(): SanctionManager {
+		return MediaWikiServices::getInstance()->getService( 'SanctionManager' );
 	}
 }
