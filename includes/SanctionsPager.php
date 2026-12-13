@@ -192,7 +192,7 @@ class SanctionsPager extends IndexPager {
 			. '/' . $targetName
 		);
 
-		$data['title'] = $this->msg( 'sanctions-topic-title', [
+		$data['title'] = $this->msg( 'sanctions-topic-title' )->rawParams(
 			$this->linkRenderer->makeLink(
 				$userLinkTitle,
 				$targetNameForDisplay,
@@ -204,7 +204,7 @@ class SanctionsPager extends IndexPager {
 					->text(),
 				[ 'class' => 'sanction-type' ]
 			)
-		] )->text();
+		)->escaped();
 
 		return $this->templateParser->processTemplate( 'Sanction', $data );
 	}
@@ -257,12 +257,12 @@ class SanctionsPager extends IndexPager {
 	 * @return string
 	 */
 	public function getEmptyBody() {
-		$text = $this->msg( 'sanctions-empty' )->text();
+		$text = $this->msg( 'sanctions-empty' )->escaped();
 
 		if ( $this->targetName === null ) {
-			$text = $this->msg( 'sanctions-empty-now' )->text();
+			$text = $this->msg( 'sanctions-empty-now' )->escaped();
 		} else {
-			$text = $this->msg( 'sanctions-empty-about-now', $this->targetName )->text();
+			$text = $this->msg( 'sanctions-empty-about-now' )->params( $this->targetName )->escaped();
 		}
 		return Html::rawelement(
 			'div',

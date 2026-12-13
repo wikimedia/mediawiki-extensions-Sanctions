@@ -191,7 +191,6 @@ class SpecialSanctions extends SpecialPage {
 	/**
 	 * @param OutputPage $output
 	 * @return bool true를 반환하면 다른 내용을 보여주지 않습니다.
-	 * @suppress SecurityCheck-XSS
 	 */
 	private function handleRequestsIfExist( OutputPage $output ): bool {
 		$request = $this->getRequest();
@@ -368,46 +367,47 @@ class SpecialSanctions extends SpecialPage {
 		$link = $this->makeSanctionLink( $sanctionId );
 		switch ( $errorCode ) {
 			case 0:
-				return $this->msg( "sanctions-submit-error-invalid-token" )->text();
+				return $this->msg( "sanctions-submit-error-invalid-token" )->escaped();
 			case 1:
-				return $this->msg( "sanctions-submit-error-no-permission" )->text();
+				return $this->msg( "sanctions-submit-error-no-permission" )->escaped();
 			case 2:
-				return $this->msg( "sanctions-submit-error-failed-to-add-topic" )->text();
+				return $this->msg( "sanctions-submit-error-failed-to-add-topic" )->escaped();
 			case 3:
-				return $this->msg( "sanctions-submit-error-failed-to-toggle-process" )->text();
+				return $this->msg( "sanctions-submit-error-failed-to-toggle-process" )->escaped();
 			case 4:
-				return $this->msg( "sanctions-submit-error-failed-to-execute" )->text();
+				return $this->msg( "sanctions-submit-error-failed-to-execute" )->escaped();
 			case 100:
-				return $this->msg( "sanctions-submit-error-no-username" )->text();
+				return $this->msg( "sanctions-submit-error-no-username" )->escaped();
 			case 101:
-				return $this->msg( "sanctions-submit-error-invaild-username", $targetName )->text();
+				return $this->msg( "sanctions-submit-error-invaild-username" )->params( $targetName )->escaped();
 			case 102:
-				return $this->msg(
-					"sanctions-submit-error-insulting-report-already-exist", [ $targetName, $link ]
-				)->text();
+				return $this->msg( "sanctions-submit-error-insulting-report-already-exist" )
+					->params( $targetName )
+					->rawParams( $link )
+					->escaped();
 			default:
-				return $this->msg( "sanctions-submit-error-other", (string)$errorCode )->text();
+				return $this->msg( "sanctions-submit-error-other", (string)$errorCode )->escaped();
 		}
 	}
 
 	/**
 	 * @param int $code
 	 * @param int|null $sanctionId
-	 * @return string Message
+	 * @return string HTML of the message
 	 */
 	protected function makeMessage( int $code, ?int $sanctionId ): string {
 		$link = $this->makeSanctionLink( $sanctionId );
 		switch ( $code ) {
 			case 0:
-				return $this->msg( "sanctions-submit-massage-added-topic", $link )->text();
+				return $this->msg( "sanctions-submit-massage-added-topic" )->rawParams( $link )->escaped();
 			case 1:
-				return $this->msg( "sanctions-submit-massage-switched-emergency", $link )->text();
+				return $this->msg( "sanctions-submit-massage-switched-emergency" )->rawParams( $link )->escaped();
 			case 2:
-				return $this->msg( "sanctions-submit-massage-switched-normal", $link )->text();
+				return $this->msg( "sanctions-submit-massage-switched-normal" )->rawParams( $link )->escaped();
 			case 3:
-				return $this->msg( "sanctions-submit-massage-executed-sanction", $link )->text();
+				return $this->msg( "sanctions-submit-massage-executed-sanction" )->rawParams( $link )->escaped();
 			default:
-				return $this->msg( "sanctions-submit-massage-other", (string)$code )->text();
+				return $this->msg( "sanctions-submit-massage-other", (string)$code )->escaped();
 		}
 	}
 
